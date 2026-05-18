@@ -1,0 +1,49 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: nomadstay_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: nomadstay
+      MYSQL_ROOT_PASSWORD: nomadstay_password
+      MYSQL_USER: nomadstay
+      MYSQL_PASSWORD: nomadstay_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pnomadstay_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: nomadstay_api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: mysql://nomadstay:nomadstay_password@db:3306/nomadstay
+      SESSION_SECRET: nomadstay-super-secret-key
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      NODE_ENV: production
+      PORT: 8080
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: nomadstay_web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+volumes:
+  mysql_data:
