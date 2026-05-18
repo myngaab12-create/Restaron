@@ -8,7 +8,7 @@ COPY backend/package.json ./backend/
 COPY lib/db/package.json ./lib/db/
 COPY lib/api-zod/package.json ./lib/api-zod/
 
-RUN pnpm install --no-frozen-lockfile
+RUN pnpm config set only-allow-trusted-dependencies true && pnpm install --no-frozen-lockfile
 
 COPY backend ./backend
 COPY lib/db ./lib/db
