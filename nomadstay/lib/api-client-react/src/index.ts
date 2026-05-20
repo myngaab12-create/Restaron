@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
-const BASE = "/api";
+const env = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env;
+const BASE = (env?.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
 
 async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem("nomadstay_token");

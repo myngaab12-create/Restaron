@@ -3,6 +3,7 @@ import { Send, Bot } from "lucide-react";
 import { useCreateOpenaiConversation } from "@workspace/api-client-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { API_BASE } from "@/lib/config";
 
 export function AiAssistant() {
   const [isOpen, setIsOpen] = useState(false);
@@ -45,7 +46,7 @@ export function AiAssistant() {
     setIsTyping(true);
 
     try {
-      const response = await fetch(`/api/openai/conversations/${conversationId}/messages`, {
+      const response = await fetch(`${API_BASE}/openai/conversations/${conversationId}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: userMessage })

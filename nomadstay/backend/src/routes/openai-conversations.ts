@@ -6,7 +6,7 @@ import { z } from "zod";
 
 const router = Router();
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_KEY }) : null;
 
 router.post("/conversations", async (req, res) => {
   try {
@@ -39,6 +39,8 @@ router.post("/conversations/:id/messages", async (req, res) => {
 
     // Groq оролдох
     try {
+      if (!groq) throw new Error("GROQ_API_KEY is not configured");
+
       const completion = await groq.chat.completions.create({
         model: "llama3-70b-8192",
         messages: [

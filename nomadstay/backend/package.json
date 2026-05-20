@@ -17,6 +17,7 @@
     "drizzle-orm": "catalog:",
     "express": "^5",
     "express-session": "^1.19.0",
+    "groq-sdk": "^1.2.0",
     "jsonwebtoken": "^9.0.3",
     "openai": "^4.104.0",
     "passport": "^0.7.0",

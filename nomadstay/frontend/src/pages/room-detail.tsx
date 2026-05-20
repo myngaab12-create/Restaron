@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { BookingModal } from "@/components/booking-modal";
 import { AuthModal } from "@/components/auth-modal";
 import { useAuth } from "@/lib/auth";
+import { API_BASE } from "@/lib/config";
 import {
   Wifi, Tv, Wind, Coffee, Utensils, Car, BedDouble,
   Bath, Maximize2, Users, Eye, ArrowLeft, ChevronLeft, ChevronRight, Check,
@@ -58,7 +59,7 @@ export default function RoomDetail() {
   const [isMd, setIsMd] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/rooms/${id}`)
+    fetch(`${API_BASE}/rooms/${id}`)
       .then(r => r.json())
       .then(d => { setRoom(d); setLoading(false); })
       .catch(() => setLoading(false));

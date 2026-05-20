@@ -9,9 +9,16 @@ import { signToken, requireAuth } from "../middlewares/auth";
 import { z } from "zod";
 
 const router = Router();
+const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+const googleOAuthConfigured = Boolean(
+  process.env.GOOGLE_CLIENT_ID &&
+    process.env.GOOGLE_CLIENT_SECRET &&
+    process.env.GOOGLE_CALLBACK_URL
+);
 
 // ── Google OAuth Strategy ──────────────────────────────────────────
-passport.use(
+if (googleOAuthConfigured) {
+  passport.use(
   new GoogleStrategy(
     {
       clientID: process.env.GOOGLE_CLIENT_ID!,
@@ -51,11 +58,19 @@ passport.use(
       }
     }
   )
-);
+  );
+}
 
 // ── Google OAuth Routes ────────────────────────────────────────────
 router.get(
   "/auth/google",
+  (req, res, next) => {
+    if (!googleOAuthConfigured) {
+      res.status(503).json({ error: "Google OAuth is not configured" });
+      return;
+    }
+    next();
+  },
   passport.authenticate("google", {
     scope: ["profile", "email"],
     session: false,
@@ -66,7 +81,7 @@ router.get(
   "/auth/google/callback",
   passport.authenticate("google", {
     session: false,
-    failureRedirect: "http://localhost:5173/?error=google_failed",
+    failureRedirect: `${frontendUrl}/?error=google_failed`,
   }),
   (req, res) => {
     const user = req.user as any;
@@ -77,7 +92,7 @@ router.get(
     });
     // Frontend-д token болон user мэдээллийг URL-ээр дамжуулна
     res.redirect(
-      `http://localhost:5173/auth/callback?token=${token}&name=${encodeURIComponent(user.name)}&email=${encodeURIComponent(user.email)}&role=${user.role}&id=${user.id}`
+      `${frontendUrl}/auth/callback?token=${token}&name=${encodeURIComponent(user.name)}&email=${encodeURIComponent(user.email)}&role=${user.role}&id=${user.id}`
     );
   }
 );

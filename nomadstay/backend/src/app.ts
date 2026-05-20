@@ -7,10 +7,14 @@ import openaiConversationsRouter from "./routes/openai-conversations";
 import { logger } from "./lib/logger";
 
 const app: Express = express();
+const allowedOrigins = (process.env.CORS_ORIGIN || process.env.FRONTEND_URL || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(pinoHttp({ logger }));
 app.use(cors({
-  origin: ["http://localhost:5173", "http://localhost:3000"],
+  origin: allowedOrigins.length > 0 ? allowedOrigins : ["http://localhost:5173", "http://localhost:3000"],
   credentials: true,
 }));
 app.use(express.json());

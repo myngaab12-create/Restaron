@@ -5,6 +5,7 @@ import { X, Eye, EyeOff } from "lucide-react";
 import { Button } from "./ui/button";
 import { useAuth } from "@/lib/auth";
 import { api } from "@/lib/api";
+import { API_BASE } from "@/lib/config";
 
 type Tab = "login" | "register";
 
@@ -38,7 +39,7 @@ function SocialButtons({ label }: { label: string }) {
 
       <button
         type="button"
-        onClick={() => { window.location.href = "/api/auth/google"; }}
+        onClick={() => { window.location.href = `${API_BASE}/auth/google`; }}
         className="w-full flex items-center justify-center gap-2 h-11 border border-border hover:border-primary/50 hover:bg-muted/40 transition-all duration-200 text-xs text-foreground font-medium"
         title="Google-ээр нэвтрэх"
       >
