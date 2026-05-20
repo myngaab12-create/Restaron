@@ -11,6 +11,7 @@ import Dashboard from "@/pages/dashboard";
 import Admin from "@/pages/admin";
 import Barmen from "@/pages/barmen";
 import RoomDetail from "@/pages/room-detail";
+import AuthCallback from "@/pages/auth-callback";
 
 const queryClient = new QueryClient();
 
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/admin" component={Admin} />
       <Route path="/barmen" component={Barmen} />
+      <Route path="/auth/callback" component={AuthCallback} />
       <Route component={NotFound} />
     </Switch>
   );

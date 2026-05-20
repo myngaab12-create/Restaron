@@ -76,6 +76,7 @@ export default function Admin() {
   const [roomImage, setRoomImage] = useState("");
   const [roomAmenities, setRoomAmenities] = useState("");
   const [roomAvailable, setRoomAvailable] = useState(true);
+  const [roomImages, setRoomImages] = useState<string[]>(["", "", ""]);
 
   // Food form fields
   const [foodName, setFoodName] = useState("");
@@ -130,6 +131,7 @@ export default function Admin() {
       setRoomName(""); setRoomDesc(""); setRoomCategory("standard");
       setRoomPrice(""); setRoomCapacity("2"); setRoomImage("");
       setRoomAmenities(""); setRoomAvailable(true);
+      setRoomImages(["", "", ""]);
     } else if (activeTab === "food") {
       setFoodName(""); setFoodDesc(""); setFoodCategory("main");
       setFoodPrice(""); setFoodImage(""); setFoodAvailable(true);
@@ -148,6 +150,8 @@ export default function Admin() {
       setRoomImage(String(item.imageUrl || ""));
       setRoomAmenities(Array.isArray(item.amenities) ? item.amenities.join(", ") : "");
       setRoomAvailable(Boolean(item.available));
+      const imgs = Array.isArray(item.images) ? (item.images as string[]) : [];
+      setRoomImages([imgs[0] || "", imgs[1] || "", imgs[2] || ""]);
     } else if (activeTab === "food") {
       setFoodName(String(item.name || ""));
       setFoodDesc(String(item.description || ""));
@@ -172,6 +176,7 @@ export default function Admin() {
         imageUrl: roomImage,
         amenities: roomAmenities.split(",").map((a) => a.trim()).filter(Boolean),
         available: roomAvailable,
+        images: roomImages.filter(Boolean),
       };
       if (editItem) {
         await api.adminUpdateRoom(Number(editItem.id), payload);
@@ -414,8 +419,26 @@ export default function Admin() {
                       <input value={roomDesc} onChange={(e) => setRoomDesc(e.target.value)} className={inputCls} placeholder="Өрөөний тайлбар" />
                     </div>
                     <div className="md:col-span-2">
-                      <label className={labelCls}>Зургийн URL</label>
+                      <label className={labelCls}>Гол зургийн URL</label>
                       <input value={roomImage} onChange={(e) => setRoomImage(e.target.value)} className={inputCls} placeholder="https://..." />
+                    </div>
+                    <div className="md:col-span-2">
+                      <label className={labelCls}>Gallery зургууд (3 ширхэг)</label>
+                      <div className="space-y-2">
+                        {[0, 1, 2].map((i) => (
+                          <input
+                            key={i}
+                            value={roomImages[i] || ""}
+                            onChange={(e) => {
+                              const next = [...roomImages];
+                              next[i] = e.target.value;
+                              setRoomImages(next);
+                            }}
+                            className={inputCls}
+                            placeholder={`Gallery зураг ${i + 1} (https://...)`}
+                          />
+                        ))}
+                      </div>
                     </div>
                     <div className="md:col-span-2">
                       <label className={labelCls}>Тохиромж (таслалаар тусгаарлана)</label>

@@ -1,16 +1,14 @@
-import { drizzle } from "drizzle-orm/mysql2";
+﻿import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
 import * as schema from "./schema";
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL must be set.");
-}
-
 export const pool = mysql.createPool({
-  uri: process.env.DATABASE_URL,
+  uri: process.env.DATABASE_URL || "mysql://root:root123@localhost:3306/nomadstay",
   charset: "utf8mb4",
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
 });
 
 export const db = drizzle(pool, { schema, mode: "default" });
-
 export * from "./schema";
