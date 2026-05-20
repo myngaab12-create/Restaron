@@ -153,10 +153,11 @@ router.post("/auth/login", async (req, res) => {
 
 // ── Me ─────────────────────────────────────────────────────────────
 router.get("/auth/me", requireAuth, async (req, res) => {
+  const userId = Number(req.user!.userId);
   const [user] = await db.select({
     id: usersTable.id, name: usersTable.name, email: usersTable.email,
     role: usersTable.role, createdAt: usersTable.createdAt,
-  }).from(usersTable).where(eq(usersTable.id, req.user!.userId)).limit(1);
+  }).from(usersTable).where(eq(usersTable.id, userId)).limit(1);
   if (!user) { res.status(404).json({ error: "Хэрэглэгч олдсонгүй" }); return; }
   res.json(user);
 });

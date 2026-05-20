@@ -23,7 +23,7 @@ router.use(roomsRouter);
 router.use(bookingsRouter);
 router.use(foodRouter);
 router.use(reviewsRouter);
-router.use(openaiRouter);
+router.use("/openai", openaiRouter);
 router.use(chatRouter);
 
 export default router;

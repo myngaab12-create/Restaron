@@ -23,7 +23,10 @@ router.post("/conversations/:id/messages", async (req, res) => {
   const conversationId = Number(req.params.id);
   const bodyParsed = z.object({ content: z.string().min(1) }).safeParse(req.body);
 
-  if (!bodyParsed.success) return res.status(400).json({ error: "Invalid data" });
+  if (!bodyParsed.success) {
+    res.status(400).json({ error: "Invalid data" });
+    return;
+  }
 
   const userContent = bodyParsed.data.content.trim();
   const lower = userContent.toLowerCase();

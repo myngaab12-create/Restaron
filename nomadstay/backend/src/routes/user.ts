@@ -18,19 +18,20 @@ router.get("/orders", async (req, res) => {
 });
 
 router.put("/profile", async (req, res) => {
+  const userId = Number(req.user!.userId);
   const schema = z.object({ name: z.string().min(2).optional(), currentPassword: z.string().optional(), newPassword: z.string().min(6).optional() });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Мэдээлэл буруу" }); return; }
   const updates: Record<string, unknown> = {};
   if (parsed.data.name) updates.name = parsed.data.name;
   if (parsed.data.currentPassword && parsed.data.newPassword) {
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, req.user!.userId)).limit(1);
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
     const valid = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
     if (!valid) { res.status(401).json({ error: "Одоогийн нууц үг буруу байна" }); return; }
     updates.passwordHash = await bcrypt.hash(parsed.data.newPassword, 12);
   }
-  await db.update(usersTable).set(updates).where(eq(usersTable.id, req.user!.userId));
-  const [updated] = await db.select({ id: usersTable.id, name: usersTable.name, email: usersTable.email, role: usersTable.role }).from(usersTable).where(eq(usersTable.id, req.user!.userId)).limit(1);
+  await db.update(usersTable).set(updates).where(eq(usersTable.id, userId));
+  const [updated] = await db.select({ id: usersTable.id, name: usersTable.name, email: usersTable.email, role: usersTable.role }).from(usersTable).where(eq(usersTable.id, userId)).limit(1);
   res.json(updated);
 });
 

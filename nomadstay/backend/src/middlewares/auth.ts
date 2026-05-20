@@ -11,8 +11,14 @@ export interface AuthPayload {
 
 declare global {
   namespace Express {
-    interface Request {
-      user?: AuthPayload;
+    interface User {
+      userId?: number;
+      id?: number;
+      name?: string;
+      email: string;
+      passwordHash?: string;
+      role: AuthPayload["role"];
+      createdAt?: Date;
     }
   }
 }
